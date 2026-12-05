@@ -6,7 +6,6 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#FFF3B0",
   "theme_color": "#FFF3B0",
   "lang": "lv",
@@ -32,6 +31,13 @@
       "short_name": "Koka Bloki",
       "description": "Turpināt Koka Blokus",
       "url": "./koka-bloki.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Sastrēgums",
+      "short_name": "Sastrēgums",
+      "description": "Atvērt Sastrēgumu",
+      "url": "./sastregums.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {

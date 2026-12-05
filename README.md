@@ -38,6 +38,18 @@ Android krāso tikai instalētas lietotnes ikonu, kuras manifestā ir `purpose: 
 ## Ikonu stils
 Krāsainās ikonas (`icon.svg`, `icon-maskable.svg` un no tām renderētie PNG) ir vienotā stilā ar Android sistēmas ikonām: gaiši pelēcīgi zils fons `#E3E8F2`, tumšs siluets `#222831`. Visus PNG ģenerē no SVG (skat. `icon-monochrome.svg` kā avotu formām). Mainot ikonu, jāpaaugstina `VERSION` failā `sw.js`, un lietotne uz tālruņa jāpārinstalē (WebAPK ikona tiek fiksēta instalēšanas brīdī).
 
+## 7.2.0 — drošība, pieejamība, uzticamība
+- CSP visām lapām (`default-src 'self'`, bez ārējiem resursiem); `innerHTML` izņemts no spēļu koda; `hub.js` ārpus HTML.
+- Tālummaiņa atļauta (noņemts `user-scalable=no`), noņemts `orientation: portrait`, hub ritināms landscape režīmā.
+- SW: cache-first no vienas versijas keša (HTML un JS nesajaucas). **Katrā izlaidumā jāmaina `VERSION` sw.js!**
+- Kļūdu josla (Pārlādēt / Dzēst spēļu datus) baltā ekrāna vietā; rezerves kopija hub apakšā (JSON eksports/imports, tikai savas atslēgas).
+- Sastrēgums: pārstilots uz kopējo stilu, tumšais režīms no hub pogas, lielāks laukums, statistika hub kartītē, „Mājiens +1".
+
+## 7.1.0 — Jauna spēle: Sastrēgums
+- Pievienots `sastregums.html/.css/.js` (Rush Hour tipa spēle, bezgalīgi līmeņi, BFS risinātājs mājieniem).
+- Pielāgots Spēļu kastei: lokāls Nunito (bez Google Fonts), nav sava SW/manifesta, atpakaļ uz hub, kartīte hub sarakstā, shortcut, precache.
+- Uzlabojumi: `history` pārsaukts (neaizēno window.history), skaņa/līmeņa numurs saglabājas, AudioContext tiek veidots tikai pēc pirmās mijiedarbības, ātrāks BFS (bez queue.shift), vilkšana ar isPrimary/pointerId + lostpointercapture, izmēra maiņa nepārbūvē blokus.
+
 ## 7.0.3 — Koka Bloku noturība
 Žesta stāvoklis pašdziedē (jauns pieskāriens vienmēr sāk no tīra stāvokļa; pacelšana/atcelšana tiek ķerta uz `window`; `blur`/`visibilitychange` atceļ žestu). Zīmēšanas kļūda kadrā vairs neaptur visu ciklu. Slēpts/0-izmēra logs nesabojā kanvu. Pievienoti testi šiem gadījumiem.
 

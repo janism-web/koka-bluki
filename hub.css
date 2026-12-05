@@ -3,9 +3,6 @@
 :root.dark-mode { --pill-bg: #20232E; }
 :root.dark-mode .card-best { color: #FFD13B; }
 
-#theme-icon-sun { display: none; }
-:root.dark-mode #theme-icon-moon { display: none; }
-:root.dark-mode #theme-icon-sun { display: block; }
 
 .shape.circle {
   width: 24px;
@@ -89,7 +86,6 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  touch-action: manipulation;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
@@ -119,7 +115,6 @@
   padding: 18px;
   text-decoration: none;
   color: var(--text);
-  touch-action: manipulation;
   transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
@@ -234,3 +229,25 @@
   font-weight: 700;
   opacity: 0.65;
 }
+
+.thumb-jam { background: #8FD3B6; }
+.jam-mini { position: relative; width: 52px; height: 52px; }
+.jb { position: absolute; border: 2.5px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 var(--ink); }
+.jb.r { left: 2px; top: 20px; width: 30px; height: 13px; background: #FF5A4F; }
+.jb.b { left: 22px; top: 2px; width: 13px; height: 30px; background: #5BC0EB; }
+.jb.g { left: 34px; top: 22px; width: 15px; height: 27px; background: #FFD13B; }
+
+.backup-row { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.backup-row button {
+  font: 700 12px/1 'Nunito', system-ui, sans-serif;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 8px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
+.app { height: auto; min-height: 100dvh; }
+body { touch-action: manipulation; }

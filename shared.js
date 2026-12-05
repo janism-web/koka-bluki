@@ -59,6 +59,68 @@
     document.documentElement.classList.toggle('dark-mode', SK.isDark());
   }
 
+
+  /* ---------- Rezerves kopija: tikai mūsu atslēgas, validēti ieraksti ---------- */
+  const KEY_RE = /^(spele15_|koka_bloki_|sastregums_|spelu_kaste_)[A-Za-z0-9_]{0,60}$/;
+  SK.exportData = function () {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (KEY_RE.test(k)) out[k] = localStorage.getItem(k);
+      }
+    } catch (e) { /* krātuve nav pieejama */ }
+    return out;
+  };
+  SK.importData = function (data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return 0;
+    let n = 0;
+    for (const k of Object.keys(data).slice(0, 60)) {
+      const v = data[k];
+      if (!KEY_RE.test(k) || typeof v !== 'string' || v.length > 200000) continue;
+      SK.set(k, v);
+      n++;
+    }
+    return n;
+  };
+  SK.clearAll = function () {
+    Object.keys(SK.exportData()).forEach((k) => SK.remove(k));
+  };
+
+  /* ---------- Kļūdu josla (nevis balts ekrāns) ---------- */
+  let errShown = false;
+  function showErrorBar() {
+    if (errShown || !document.body) return;
+    errShown = true;
+    const box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText =
+      'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99998;' +
+      'display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#1E1B18;color:#fff;' +
+      'padding:10px 12px;border-radius:16px;font:700 14px system-ui,sans-serif;';
+    const t = document.createElement('span');
+    t.textContent = 'Kaut kas nogāja greizi.';
+    t.style.flex = '1 1 auto';
+    const mk = (label, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'background:#FFD13B;color:#1E1B18;border:0;border-radius:999px;padding:7px 12px;font:800 13px system-ui,sans-serif;';
+      b.addEventListener('click', fn);
+      return b;
+    };
+    box.append(t,
+      mk('Pārlādēt', () => location.reload()),
+      mk('Dzēst spēļu datus', () => { if (confirm('Dzēst visus rekordus un saglabātās spēles?')) { SK.clearAll(); location.reload(); } }),
+      mk('✕', () => box.remove()));
+    document.body.appendChild(box);
+  }
+  window.addEventListener('error', (e) => {
+    if (e && typeof e.message === 'string' && e.message.indexOf('ResizeObserver') !== -1) return;
+    showErrorBar();
+  });
+  window.addEventListener('unhandledrejection', showErrorBar);
+
   /* ---------- Service worker + "Pieejama jauna versija" ---------- */
   function showUpdateToast(onAccept) {
     if (document.getElementById('sk-update-toast')) return;
@@ -112,14 +174,6 @@
     });
   }
   registerSW();
-
-  function syncAppHeight() {
-    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-    if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
-  }
-  syncAppHeight();
-  window.addEventListener('resize', syncAppHeight);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncAppHeight);
 
   window.SK = SK;
 })();

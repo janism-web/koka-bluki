@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#FFF3B0" id="meta-theme">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Spēļu kaste">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Sastrēgums — Spēļu kaste</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="preload" href="./fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./shared.css">
+    <link rel="stylesheet" href="./sastregums.css">
+    <script src="./shared.js"></script>
+</head>
+<body>
+    <div class="app">
+
+    <header>
+        <div class="top-row">
+            <div class="title-group">
+                <a class="icon-btn hub-link" href="./index.html" title="Spēļu kaste" aria-label="Atpakaļ uz Spēļu kasti">⌂</a>
+                <button type="button" class="icon-btn" id="btnNewLevel" title="Jauns nejaušais līmenis" aria-label="Jauns nejaušais līmenis">🎲</button>
+                <h1 id="levelTitle">Bezgalīgais #1</h1>
+            </div>
+            <button type="button" class="icon-btn" id="btnSound" title="Skaņa ieslēgta" aria-label="Skaņa ieslēgta" aria-pressed="true">🔊</button>
+        </div>
+        <div class="stats-row" aria-label="Spēles statistika">
+            <div class="pill" aria-live="polite">
+                <span>✋ Gājieni</span>
+                <strong id="moveCount">0</strong>
+            </div>
+            <div class="pill highlight">
+                <span>★ Mērķis</span>
+                <strong id="parCount">6</strong>
+            </div>
+        </div>
+    </header>
+
+    <main class="game-wrapper">
+        <div class="board-frame" id="boardFrame" role="region" aria-label="6 uz 6 spēles laukums. Izvadi sarkano bloku pa labās puses izeju.">
+            <div class="exit-gap" aria-hidden="true">
+                <span class="exit-arrow">➔</span>
+            </div>
+            <div class="grid-bg" id="gridBg" aria-hidden="true"></div>
+            <div class="blocks-layer" id="blocksLayer"></div>
+        </div>
+    </main>
+
+    <!-- MD3 Snackbar atgriezeniskajai saitei -->
+    <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+    <footer>
+        <nav class="controls-row" aria-label="Spēles vadība">
+            <button type="button" class="btn tonal" id="btnUndo" aria-label="Atsaukt pēdējo gājienu" disabled>↩ Atsaukt</button>
+            <button type="button" class="btn tertiary" id="btnHint" aria-label="Parādīt mājienu">💡 Mājiens +1</button>
+            <button type="button" class="btn outlined" id="btnReset" aria-label="Sākt līmeni no jauna">↻ No jauna</button>
+        </nav>
+    </footer>
+
+    <!-- Uzvaras logs -->
+    <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winModalTitle" hidden>
+        <div class="modal">
+            <h2 id="winModalTitle">Līmenis iziets!</h2>
+            <div class="stars-display" id="winStars" aria-label="Iegūtās zvaigznes">★★★</div>
+            <p id="winStats" class="modal-subtitle">Gājieni: 6 (Mērķis: 6)</p>
+            <p id="winTotal" class="modal-subtitle" style="margin-top:-10px"></p>
+            <button type="button" class="btn primary full-width" id="btnNextLevel">Nākamais līmenis ➔</button>
+            <a class="btn outlined full-width hub-link" href="./index.html" style="margin-top:8px">Spēļu kaste</a>
+        </div>
+    </div>
+
+    </div>
+    <script src="./sastregums.js"></script>
+</body>
+</html>

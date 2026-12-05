@@ -65,59 +65,23 @@ button, a, .tile { touch-action: manipulation; }
   width: 100%;
   max-width: 460px;
   height: 100vh;
-  height: 100svh;
   height: 100dvh;
-  height: var(--app-h, 100dvh);
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 10px) + 10px) 22px calc(env(safe-area-inset-bottom, 16px) + 20px);
+  padding: calc(env(safe-area-inset-top, 10px) + 12px) 22px calc(env(safe-area-inset-bottom, 12px) + 14px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-}
-
-.app > header,
-.bottom-controls {
-  flex-shrink: 0;
 }
 
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   padding: 2px 0;
 }
 
-.title-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.back-hub-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  background: var(--surface);
-  border: 2.5px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
-  color: var(--text);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.back-hub-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--ink);
-}
-
 .title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text);
@@ -186,19 +150,19 @@ button, a, .tile { touch-action: manipulation; }
 }
 
 .board-stage {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  container-type: size;
+  padding: 12px 0;
+  min-height: 0;
 }
 
 .board-frame {
   position: relative;
-  width: min(100cqw, calc(100cqh - 12px), 348px);
-  height: min(100cqw, calc(100cqh - 12px), 348px);
+  width: min(100%, 348px, 46vh);
+  width: min(100%, 348px, 46dvh);
+  aspect-ratio: 1 / 1;
   background: var(--board-bg);
   border: 4px solid var(--ink);
   border-radius: 30px;
@@ -304,17 +268,15 @@ button, a, .tile { touch-action: manipulation; }
   position: relative;
   z-index: 2;
   color: #FFFFFF;
-  text-shadow:
-    -1.5px -1.5px 0 var(--ink),
-     1.5px -1.5px 0 var(--ink),
-    -1.5px  1.5px 0 var(--ink),
-     1.5px  1.5px 0 var(--ink),
-     0px    2.5px 0 var(--ink);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--ink);
   pointer-events: none;
 }
 
 .tile.correct .tile-num {
   color: var(--ink);
+  -webkit-text-stroke: 0;
   text-shadow: none;
 }
 
@@ -567,70 +529,9 @@ button, a, .tile { touch-action: manipulation; }
   margin-top: 2px;
 }
 
-.win-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.win-hub-btn {
-  height: 54px;
-  padding: 0 18px;
-  background: var(--surface-soft);
-  border: var(--border-w) solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 0 5px 0 var(--ink);
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--text);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.win-hub-btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--ink);
-}
-
 #confetti-canvas {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-}
-
-@media (max-height: 740px) {
-  .app {
-    padding-top: calc(env(safe-area-inset-top, 6px) + 8px);
-    padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 10px);
-  }
-  .stats-row {
-    margin-top: 6px;
-  }
-  .stat-pill,
-  .pause-btn {
-    height: 40px;
-  }
-  .board-stage {
-    padding: 6px 0;
-  }
-  .bottom-controls {
-    gap: 8px;
-  }
-  .size-btn {
-    height: 42px;
-  }
-  .shuffle-btn {
-    height: 48px;
-  }
-}
-
-@media (display-mode: standalone) {
-  .app {
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
-  }
 }

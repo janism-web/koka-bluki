@@ -50,6 +50,7 @@
     SK.setJSON(STATE_KEY, { size, board, moves, seconds });
   }
 
+  // Pārbauda, vai saglabātais laukums ir derīga permutācija 0..n²-1 un atrisināms
   function isValidSavedBoard(st) {
     if (!st || !VALID_SIZES.includes(st.size) || !Array.isArray(st.board)) return false;
     const total = st.size * st.size;
@@ -107,6 +108,8 @@
     timerEl.textContent = formatTime(seconds);
   }
 
+  // Laiks tiek rēķināts no performance.now() starpības, nevis skaitot setInterval tikšķus:
+  // tā nav dreifa, ja pārlūks intervālu aizkavē.
   function tick() {
     const now = performance.now();
     if (!isPaused && !isWon) {
@@ -186,6 +189,7 @@
     return arr;
   }
 
+  // Measured only on build & resize to prevent layout thrashing during gameplay
   function computeMetrics() {
     const width = tilesLayerEl.clientWidth > 0 ? tilesLayerEl.clientWidth : 290;
     tileSize = (width - GAP * (size - 1)) / size;
@@ -204,7 +208,7 @@
   function buildBoardDOM() {
     gridSlotsEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
     gridSlotsEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
-    gridSlotsEl.innerHTML = '';
+    gridSlotsEl.replaceChildren();
 
     const total = size * size;
     for (let i = 0; i < total; i++) {
@@ -213,7 +217,7 @@
       gridSlotsEl.appendChild(hole);
     }
 
-    tilesLayerEl.innerHTML = '';
+    tilesLayerEl.replaceChildren();
     tileElements.clear();
     computeMetrics();
 
@@ -223,7 +227,6 @@
       if (val % 3 === 0) tile.classList.add('alt');
 
       tile.setAttribute('role', 'button');
-      tile.tabIndex = 0;
       tile.setAttribute('aria-label', `Flīze ${val}`);
 
       const star = document.createElement('span');
@@ -258,7 +261,6 @@
       const x = col * cellStep;
       const y = row * cellStep;
 
-      tile.classList.remove('dragging');
       tile.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       tile.classList.toggle('correct', val === idx + 1);
     }
@@ -316,22 +318,13 @@
   }
 
   function attachTilePointer(tile, tileVal) {
-    tile.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        if (isPaused || isWon) return;
-        e.preventDefault();
-        const group = getMovableGroup(tileVal);
-        if (group) executeMove(group);
-      }
-    });
-
     tile.addEventListener('pointerdown', (e) => {
       if (isPaused || isWon) return;
       const group = getMovableGroup(tileVal);
       if (!group) return;
 
       e.preventDefault();
-      try { tile.setPointerCapture(e.pointerId); } catch (err) {}
+      tile.setPointerCapture(e.pointerId);
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -346,14 +339,6 @@
         el.classList.add('dragging');
         return { el, baseX: c * cellStep, baseY: r * cellStep };
       });
-
-      const cleanup = () => {
-        tile.removeEventListener('pointermove', onPointerMove);
-        tile.removeEventListener('pointerup', onPointerUp);
-        tile.removeEventListener('pointercancel', onPointerCancel);
-        window.removeEventListener('blur', onPointerCancel);
-        groupTiles.forEach(({ el }) => el.classList.remove('dragging'));
-      };
 
       const onPointerMove = (ev) => {
         const dx = ev.clientX - startX;
@@ -370,13 +355,13 @@
         });
       };
 
-      const onPointerCancel = () => {
-        cleanup();
-        renderTiles();
-      };
-
       const onPointerUp = () => {
-        cleanup();
+        tile.removeEventListener('pointermove', onPointerMove);
+        tile.removeEventListener('pointerup', onPointerUp);
+        tile.removeEventListener('pointercancel', onPointerUp);
+
+        groupTiles.forEach(({ el }) => el.classList.remove('dragging'));
+
         if (!moved || currentOffset > cellStep * 0.3) {
           executeMove(group);
         } else {
@@ -386,8 +371,7 @@
 
       tile.addEventListener('pointermove', onPointerMove);
       tile.addEventListener('pointerup', onPointerUp);
-      tile.addEventListener('pointercancel', onPointerCancel);
-      window.addEventListener('blur', onPointerCancel);
+      tile.addEventListener('pointercancel', onPointerUp);
     });
   }
 
@@ -498,6 +482,7 @@
     }
   });
 
+  // Tastatūra: bultiņas pārbīda flīzi bultiņas virzienā; Esc — pauze
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (winModal.classList.contains('open')) { winModal.classList.remove('open'); return; }
@@ -529,7 +514,6 @@
   window.addEventListener('pagehide', saveGameState);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && moves > 0 && !isWon) {
-      renderTiles();
       saveGameState();
       setPaused(true);
     }
