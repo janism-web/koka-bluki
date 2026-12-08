@@ -6,7 +6,7 @@
  *  - navigācija bez tīkla: krīt atpakaļ uz kešoto lapu vai index.html
  */
 const VERSION = '7.2.1';
-const CACHE_NAME = 'spelu-kaste-' + VERSION;
+const CACHE_NAME = 'spelu-kaste-v9-perf' + VERSION;
 
 const ASSETS = [
   './',

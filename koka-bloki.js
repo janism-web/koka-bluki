@@ -362,6 +362,10 @@ let dragPointerId = null;
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+let cachedCanvasRect = null;
+function updateCanvasRect() {
+  cachedCanvasRect = canvas.getBoundingClientRect();
+}
 const bgCanvas = document.createElement("canvas");
 const bgCtx = bgCanvas.getContext("2d");
 let bgCacheValid = false;
@@ -369,6 +373,7 @@ let rafPending = false;
 
 function invalidateBgCache() {
   bgCacheValid = false;
+  updateCanvasRect();
   scheduleDraw();
 }
 
@@ -825,8 +830,15 @@ function getDropGridPos() {
   return bestCandidate;
 }
 
+let cachedPreviewKey = "";
+let cachedPreviewVal = { rows: new Set(), cols: new Set() };
 function getPreviewClearedLines(piece, dropPos) {
-  if (!piece || !dropPos) return { rows: new Set(), cols: new Set() };
+  if (!piece || !dropPos) {
+    cachedPreviewKey = "";
+    return { rows: new Set(), cols: new Set() };
+  }
+  const pKey = `${dropPos.row},${dropPos.col},${piece.shape.length}x${piece.shape[0].length}`;
+  if (pKey === cachedPreviewKey) return cachedPreviewVal;
 
   const tempGrid = grid.map(r => [...r]);
   for (let r = 0; r < piece.shape.length; r++) {
@@ -851,7 +863,9 @@ function getPreviewClearedLines(piece, dropPos) {
     if (full) previewCols.add(c);
   }
 
-  return { rows: previewRows, cols: previewCols };
+  cachedPreviewKey = pKey;
+  cachedPreviewVal = { rows: previewRows, cols: previewCols };
+  return cachedPreviewVal;
 }
 
 // Koka bloka "sprite": gradients, nošķēlums un graudi tiek uzzīmēti VIENREIZ uz mazas kanvas
@@ -890,17 +904,18 @@ function paintBlock(g, x, y, size, t) {
 }
 
 function getBlockSprite(size, t) {
-  const px = Math.max(1, Math.round(size * dpr));
+  const baseSize = Math.max(8, Math.round(size));
+  const px = Math.max(1, Math.round(baseSize * dpr));
   const key = t.id + ":" + px;
   let sprite = spriteCache.get(key);
   if (sprite) return sprite;
-  if (spriteCache.size > 300) spriteCache.clear();
+  if (spriteCache.size > 40) spriteCache.clear();
   sprite = document.createElement("canvas");
   sprite.width = px;
   sprite.height = px;
   const g = sprite.getContext("2d");
-  g.scale(px / size, px / size);
-  paintBlock(g, 0, 0, size, t);
+  g.scale(px / baseSize, px / baseSize);
+  paintBlock(g, 0, 0, baseSize, t);
   spriteCache.set(key, sprite);
   return sprite;
 }
@@ -1123,7 +1138,10 @@ function drawFrame() {
   const framePad = 8;
 
   if (bgCanvas.width > 0 && bgCanvas.height > 0) {
-    ctx.drawImage(bgCanvas, 0, 0, width * dpr, height * dpr, shakeOffsetX, 0, width, height);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, Math.round(shakeOffsetX * dpr), 0);
+    ctx.drawImage(bgCanvas, 0, 0);
+    ctx.restore();
   }
 
   if (hammerArmed) {
@@ -1207,23 +1225,27 @@ function drawFrame() {
     }
 
     const scale = piece.animScale;
-    const pw = cols * dynCell * scale;
-    const ph = rows * dynCell * scale;
-    const startX = center.x - pw / 2;
-    const startY = center.y - ph / 2;
+    const pw = cols * dynCell;
+    const ph = rows * dynCell;
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    if (scale !== 1) ctx.scale(scale, scale);
+    const startX = -pw / 2;
+    const startY = -ph / 2;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         if (piece.shape[r][c]) {
           drawWoodBlock(
-            startX + c * dynCell * scale,
-            startY + r * dynCell * scale,
-            dynCell * scale,
+            startX + c * dynCell,
+            startY + r * dynCell,
+            dynCell,
             hammerArmed ? 0.45 : 1
           );
         }
       }
     }
+    ctx.restore();
 
     if (piece.rotatable && !hammerArmed) {
       const sx = dockX + slotGap + i * (slotInnerW + slotGap);
@@ -1310,8 +1332,8 @@ function drawFrame() {
 }
 
 function getCanvasCoords(e) {
-  const rect = canvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  if (!cachedCanvasRect) updateCanvasRect();
+  return { x: e.clientX - cachedCanvasRect.left, y: e.clientY - cachedCanvasRect.top };
 }
 
 function handleHammerClick(pos) {
@@ -1356,6 +1378,7 @@ function handleHammerClick(pos) {
 
 function onPointerDown(e) {
   if (e.cancelable) e.preventDefault();
+  updateCanvasRect();
   ensureAudio();
   const pos = getCanvasCoords(e);
 
