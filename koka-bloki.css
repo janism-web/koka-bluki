@@ -265,6 +265,10 @@ body::before {
   justify-content: center;
   position: relative;
 }
+#canvas-container, canvas {
+  touch-action: none;
+  -webkit-user-drag: none;
+}
 canvas {
   display: block;
   width: 100%;

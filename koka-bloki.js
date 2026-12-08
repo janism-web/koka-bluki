@@ -2,7 +2,7 @@
 (() => {
 const GRID_SIZE = 8;
 const FINGER_OFFSET_Y = 74;
-const TAP_THRESHOLD_PX = 14;
+const TAP_THRESHOLD_PX = 8;
 const TAP_THRESHOLD_MS = 280;
 const MAGNETIC_SNAP_RATIO = 0.44;
 const STORAGE_BEST_KEY = "koka_bloki_best";
@@ -1364,7 +1364,7 @@ function onPointerDown(e) {
     return;
   }
 
-  if (pos.y >= trayY - 14) {
+  if (pos.y >= trayY - 28) {
     const slotIndex = Math.max(0, Math.min(2, Math.floor(pos.x / (width / 3))));
     if (tray[slotIndex] !== null) {
       dragState = {
@@ -1377,6 +1377,7 @@ function onPointerDown(e) {
         isDragging: false,
         lastSnapKey: null
       };
+      scheduleDraw();
     }
   }
 }
@@ -1402,11 +1403,12 @@ function onPointerMove(e) {
     const dropPos = getDropGridPos();
     const snapKey = dropPos ? `${dropPos.row},${dropPos.col}` : null;
     if (snapKey !== dragState.lastSnapKey) {
-      dragState.lastSnapKey = snapKey; scheduleDraw();
+      dragState.lastSnapKey = snapKey;
       if (snapKey !== null) {
         vibrate(6);
       }
     }
+    scheduleDraw();
   }
 }
 
@@ -1458,17 +1460,17 @@ canvas.addEventListener("pointerdown", (e) => {
     dragPointerId = e.pointerId;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   }
-});
+}, { passive: false });
 window.addEventListener("pointermove", (e) => {
   if (e.pointerId !== dragPointerId) return;
   onPointerMove(e);
-});
+}, { passive: false });
 window.addEventListener("pointerup", (e) => {
   ensureAudio(); // iOS: audio drīkst atbloķēt tikai pēc pieskāriena beigām
   if (e.pointerId !== dragPointerId) return;
   dragPointerId = null;
   onPointerUp(e);
-});
+}, { passive: false });
 window.addEventListener("pointercancel", (e) => {
   if (e.pointerId !== dragPointerId) return;
   resetDrag();                       // atcelts žests — figūra paliek dokā
