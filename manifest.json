@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Spēļu kaste",
   "short_name": "Spēļu kaste",
-  "description": "Spēle 15 un Koka Bloki vienā bezsaistes spēļu kolekcijā",
+  "description": "Spēle 15, Koka Bloki un Sastrēgums vienā bezsaistes spēļu kolekcijā",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

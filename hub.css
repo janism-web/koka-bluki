@@ -251,3 +251,143 @@
 html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
 .app { height: auto; min-height: 100dvh; }
 body { touch-action: manipulation; }
+
+
+/* ===== Pieejamības un semantikas uzlabojumi ===== */
+.games-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 18px;
+}
+
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+
+.card-link:focus-visible {
+  outline: none;
+}
+
+.game-card:has(.card-link:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+
+.theme-toggle-btn:focus-visible,
+.backup-row button:focus-visible,
+.sk-dialog button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.hub-footer {
+  opacity: 1;
+}
+
+.offline-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F59E0B;
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.status-dot.ready {
+  background: #34D399;
+}
+
+.status-dot.offline {
+  background: #60A5FA;
+}
+
+.backup-feedback {
+  margin-top: 8px;
+  min-height: 18px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Natīvais <dialog> rezerves kopijas apstiprinājumam */
+.sk-dialog {
+  margin: auto;
+  padding: 0;
+  border: 3.5px solid var(--ink);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 0 var(--ink);
+  width: min(calc(100% - 32px), 380px);
+}
+
+.sk-dialog::backdrop {
+  background: rgba(15, 17, 23, 0.55);
+}
+
+.sk-dialog-box {
+  padding: 22px 20px 20px;
+}
+
+.sk-dialog-title {
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.sk-dialog-desc {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.85;
+  line-height: 1.4;
+  margin-bottom: 18px;
+}
+
+.sk-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.sk-dialog-actions button {
+  font: 800 14px/1 'Nunito', system-ui, sans-serif;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 10px 16px;
+  min-height: 42px;
+  cursor: pointer;
+}
+
+.sk-btn-secondary {
+  background: transparent;
+  color: var(--text);
+}
+
+.sk-btn-primary {
+  background: #34D399;
+  color: #1E1B18;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.sk-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}

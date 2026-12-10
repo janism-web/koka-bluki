@@ -1,4 +1,4 @@
-/* Spēļu kaste — hub (tēma, rekordu žetoni, rezerves kopija) */
+/* Spēļu kaste — hub (tēma, rekordu žetoni, offline statuss, droša rezerves kopija) */
 (() => {
   'use strict';
   const moonIcon = document.getElementById('theme-icon-moon');
@@ -28,10 +28,16 @@
     const kokaBest = Number(SK.get('koka_bloki_best', '0'));
     if (kokaBest > 0) showBadge('koka-best-badge', `★ Rekords: ${kokaBest} p.`);
 
-    const s15 = SK.getJSON('spele15_best_4');
-    if (s15 && Number.isFinite(s15.seconds) && Number.isFinite(s15.moves)) {
-      showBadge('spele15-best-badge', `★ 4×4: ${SK.formatTime(s15.seconds)} (${s15.moves} gāj.)`);
+    // Spēle 15: pārbaudām 4×4 vai jebkuru citu izmēru, ja 4×4 vēl nav spēlēts
+    let s15Text = null;
+    for (const sz of [4, 3, 5]) {
+      const rec = SK.getJSON(`spele15_best_${sz}`);
+      if (rec && Number.isFinite(rec.seconds) && Number.isFinite(rec.moves)) {
+        s15Text = `★ ${sz}×${sz}: ${SK.formatTime(rec.seconds)} (${rec.moves} gāj.)`;
+        break;
+      }
     }
+    if (s15Text) showBadge('spele15-best-badge', s15Text);
 
     const st = SK.getJSON('sastregums_stats');
     if (st && Number.isFinite(st.solved) && st.solved > 0) {
@@ -41,11 +47,68 @@
   refreshBadges();
   window.addEventListener('pageshow', refreshBadges);
 
-  /* ---------- Rezerves kopija (JSON) ---------- */
+  /* ---------- Reāllaika bezsaistes (Offline / Service Worker) statuss ---------- */
+  const offlineDot = document.getElementById('offline-dot');
+  const offlineText = document.getElementById('offline-text');
+
+  async function updateOfflineStatus() {
+    if (!offlineDot || !offlineText) return;
+    const online = navigator.onLine;
+    let swReady = false;
+
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        swReady = !!(reg && (reg.active || navigator.serviceWorker.controller));
+      } catch (e) {}
+    }
+
+    offlineDot.classList.remove('ready', 'offline');
+    if (!online) {
+      offlineDot.classList.add('offline');
+      offlineText.textContent = swReady
+        ? 'Bezsaistes režīms aktīvs (Offline)'
+        : 'Nav interneta savienojuma';
+    } else if (swReady) {
+      offlineDot.classList.add('ready');
+      offlineText.textContent = 'Gatavs darbam arī bez interneta (Offline)';
+    } else {
+      offlineText.textContent = 'Sagatavo bezsaistes kešu...';
+    }
+  }
+
+  updateOfflineStatus();
+  window.addEventListener('online', updateOfflineStatus);
+  window.addEventListener('offline', updateOfflineStatus);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', updateOfflineStatus);
+    navigator.serviceWorker.ready.then(updateOfflineStatus).catch(() => {});
+  }
+
+  /* ---------- Droša rezerves kopija (JSON) ar apstiprinājumu un aria-live ---------- */
   const fileInput = document.getElementById('backup-file');
+  const feedbackEl = document.getElementById('backup-feedback');
+  const confirmDialog = document.getElementById('import-confirm-dialog');
+  const confirmDesc = document.getElementById('import-dialog-desc');
+  const confirmBtn = document.getElementById('import-confirm-btn');
+  const cancelBtn = document.getElementById('import-cancel-btn');
+
+  let feedbackTimer = null;
+  function announceFeedback(msg) {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = msg;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => { feedbackEl.textContent = ''; }, 5000);
+  }
+
   document.getElementById('backup-export').addEventListener('click', () => {
     const data = SK.exportData();
-    const blob = new Blob([JSON.stringify({ app: 'spelu-kaste', data }, null, 1)], { type: 'application/json' });
+    const count = Object.keys(data).length;
+    if (count === 0) {
+      announceFeedback('Nav saglabātu spēļu datu, ko eksportēt.');
+      return;
+    }
+    const blob = new Blob([JSON.stringify({ app: 'spelu-kaste', version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'spelu-kaste-kopija-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -53,21 +116,76 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    announceFeedback(`Kopija saglabāta (${count} ieraksti).`);
   });
+
+  let pendingImportData = null;
+
+  function applyPendingImport() {
+    if (!pendingImportData) return;
+    // Saglabājam īslaicīgu drošības kopiju pirms pārrakstīšanas
+    try {
+      sessionStorage.setItem('spelu_kaste_rollback', JSON.stringify(SK.exportData()));
+    } catch (e) {}
+
+    const n = SK.importData(pendingImportData);
+    pendingImportData = null;
+    refreshBadges();
+    syncIcons();
+    announceFeedback(n > 0 ? `Veiksmīgi atjaunoti ${n} spēļu ieraksti.` : 'Failā nav derīgu spēļu datu.');
+  }
+
+  if (cancelBtn && confirmDialog) {
+    cancelBtn.addEventListener('click', () => {
+      pendingImportData = null;
+      confirmDialog.close();
+      announceFeedback('Atjaunošana atcelta.');
+    });
+    confirmDialog.addEventListener('click', (e) => {
+      if (e.target === confirmDialog) {
+        pendingImportData = null;
+        confirmDialog.close();
+      }
+    });
+  }
+
+  if (confirmBtn && confirmDialog) {
+    confirmBtn.addEventListener('click', () => {
+      confirmDialog.close();
+      applyPendingImport();
+    });
+  }
+
   document.getElementById('backup-import').addEventListener('click', () => fileInput.click());
+
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files && fileInput.files[0];
     fileInput.value = '';
     if (!f) return;
+
     try {
-      if (f.size > 1024 * 1024) throw new Error('size');
+      if (f.size > 1024 * 1024) throw new Error('Fails ir pārāk liels.');
       const obj = JSON.parse(await f.text());
-      const n = SK.importData(obj && obj.app === 'spelu-kaste' ? obj.data : null);
-      alert(n > 0 ? `Atjaunoti ieraksti: ${n}` : 'Failā nav derīgu datu.');
-      refreshBadges();
-      syncIcons();
+      if (!obj || obj.app !== 'spelu-kaste' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) {
+        throw new Error('Nederīgs kopijas formāts.');
+      }
+
+      const validKeys = Object.keys(obj.data).filter((k) => /^(spele15_|koka_bloki_|sastregums_|spelu_kaste_)/.test(k));
+      if (validKeys.length === 0) {
+        announceFeedback('Failā netika atrasti derīgi spēļu dati.');
+        return;
+      }
+
+      pendingImportData = obj.data;
+      if (confirmDialog && typeof confirmDialog.showModal === 'function') {
+        confirmDesc.textContent = `Failā "${f.name}" atrasti ${validKeys.length} spēļu ieraksti. Esošie rekordi un saglabātās spēles tiks pārrakstītas.`;
+        confirmDialog.showModal();
+      } else if (confirm(`Atjaunot ${validKeys.length} spēļu ierakstus no "${f.name}"?`)) {
+        applyPendingImport();
+      }
     } catch (e) {
-      alert('Neizdevās nolasīt kopiju.');
+      pendingImportData = null;
+      announceFeedback('Kļūda: izvēlētais fails nav derīga Spēļu kastes kopija.');
     }
   });
 })();
