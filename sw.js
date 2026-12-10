@@ -5,7 +5,7 @@
  *  - fetch (same-origin GET): cache-first no versijas keša, atslēga = bez query string
  *  - navigācija bez tīkla: krīt atpakaļ uz kešoto lapu vai index.html
  */
-const VERSION = '7.6.0';
+const VERSION = '7.7.0';
 const CACHE_NAME = 'spelu-kaste-v9-perf' + VERSION;
 
 const ASSETS = [
