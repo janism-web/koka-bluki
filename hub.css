@@ -409,3 +409,75 @@ body { touch-action: manipulation; }
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--ink);
 }
+
+
+/* ===== Kompakts izkārtojums, lai viss ietilptu vienā ekrānā ===== */
+.app {
+  padding-top: calc(env(safe-area-inset-top, 12px) + 14px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 14px);
+}
+
+.games-list {
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.game-card {
+  padding: 12px 15px;
+  border-radius: 24px;
+  gap: 14px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.card-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 17px;
+}
+
+.thumb-15-tile {
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+  border-radius: 11px;
+}
+
+.wood-mini-grid {
+  grid-template-columns: repeat(2, 18px);
+  grid-template-rows: repeat(2, 18px);
+  gap: 3px;
+}
+
+.jam-mini {
+  transform: scale(0.85);
+}
+
+.card-title {
+  font-size: 20px;
+}
+
+.card-desc {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.card-best {
+  margin-top: 5px;
+  padding: 1px 9px;
+  font-size: 11.5px;
+}
+
+.play-arrow {
+  width: 40px;
+  height: 40px;
+}
+
+.backup-row {
+  margin-top: 6px;
+}
+
+.backup-row button {
+  padding: 6px 12px;
+  min-height: 32px;
+}
