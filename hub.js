@@ -12,7 +12,9 @@
   }
   syncIcons();
 
+  function haptic(ms = 10) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
   document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+    haptic(10);
     SK.setDark(!document.documentElement.classList.contains('dark-mode'));
     syncIcons();
   });
@@ -135,6 +137,20 @@
     announceFeedback(n > 0 ? `Veiksmīgi atjaunoti ${n} spēļu ieraksti.` : 'Failā nav derīgu spēļu datu.');
   }
 
+  if (confirmDialog) {
+    confirmDialog.addEventListener('close', () => {
+      if (history.state && history.state.modalId === 'import-confirm-dialog') {
+        try { history.back(); } catch (err) {}
+      }
+    });
+    window.addEventListener('popstate', () => {
+      if (confirmDialog.open) {
+        pendingImportData = null;
+        confirmDialog.close();
+      }
+    });
+  }
+  document.querySelectorAll('.game-card').forEach((c) => c.addEventListener('click', () => haptic(8)));
   if (cancelBtn && confirmDialog) {
     cancelBtn.addEventListener('click', () => {
       pendingImportData = null;
@@ -179,6 +195,7 @@
       pendingImportData = obj.data;
       if (confirmDialog && typeof confirmDialog.showModal === 'function') {
         confirmDesc.textContent = `Failā "${f.name}" atrasti ${validKeys.length} spēļu ieraksti. Esošie rekordi un saglabātās spēles tiks pārrakstītas.`;
+        try { history.pushState({ modalId: 'import-confirm-dialog' }, ''); } catch (err) {}
         confirmDialog.showModal();
       } else if (confirm(`Atjaunot ${validKeys.length} spēļu ierakstus no "${f.name}"?`)) {
         applyPendingImport();

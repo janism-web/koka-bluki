@@ -373,3 +373,13 @@
   color: #1E1B18;
   box-shadow: 0 3px 0 var(--ink);
 }
+
+
+/* ===== Android 48dp Touch Targets & Ergonomics (v18) ===== */
+.backup-row {
+  gap: 10px;
+}
+.backup-row button {
+  min-height: 42px;
+  padding: 8px 16px;
+}
