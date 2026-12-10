@@ -257,7 +257,8 @@ body { touch-action: manipulation; }
 .games-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 18px;
+  padding: 0 0 12px;
+  gap: 14px;
 }
 
 .card-link {
@@ -319,12 +320,29 @@ body { touch-action: manipulation; }
   background: #60A5FA;
 }
 
+.backup-row {
+  margin-top: 6px;
+}
+
 .backup-feedback {
-  margin-top: 8px;
-  min-height: 18px;
-  font-size: 12.5px;
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 12px) + 64px);
+  transform: translateX(-50%);
+  z-index: 50;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
   font-weight: 800;
-  color: var(--text);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.backup-feedback:empty {
+  display: none;
 }
 
 /* Natīvais <dialog> rezerves kopijas apstiprinājumam */
