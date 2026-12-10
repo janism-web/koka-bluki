@@ -411,66 +411,115 @@ body { touch-action: manipulation; }
 }
 
 
-/* ===== Kompakts izkārtojums, lai viss ietilptu vienā ekrānā ===== */
+
+/* ===== Garantēts viena ekrāna izkārtojums (arī Android PWA standalone režīmā) ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 .app {
-  padding-top: calc(env(safe-area-inset-top, 12px) + 14px);
-  padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 14px);
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 460px;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 12px) + 12px) 20px calc(env(safe-area-inset-bottom, 16px) + 20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.hub-top {
+  flex-shrink: 0;
 }
 
 .games-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
 }
 
 .game-card {
-  padding: 12px 15px;
-  border-radius: 24px;
-  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 22px;
+  gap: 13px;
   box-shadow: 0 5px 0 var(--ink);
 }
 
 .card-thumb {
-  width: 64px;
-  height: 64px;
-  border-radius: 17px;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
 }
 
 .thumb-15-tile {
-  width: 44px;
-  height: 44px;
-  font-size: 21px;
-  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+  border-radius: 10px;
 }
 
 .wood-mini-grid {
-  grid-template-columns: repeat(2, 18px);
-  grid-template-rows: repeat(2, 18px);
+  grid-template-columns: repeat(2, 17px);
+  grid-template-rows: repeat(2, 17px);
   gap: 3px;
 }
 
 .jam-mini {
-  transform: scale(0.85);
+  transform: scale(0.8);
 }
 
 .card-title {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .card-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   margin-top: 2px;
+  line-height: 1.25;
 }
 
 .card-best {
   margin-top: 5px;
   padding: 1px 9px;
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .play-arrow {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
+}
+
+.hub-footer {
+  flex-shrink: 0;
+  padding-bottom: 4px;
+}
+
+.offline-status {
+  font-size: 12.5px;
 }
 
 .backup-row {
@@ -478,43 +527,22 @@ body { touch-action: manipulation; }
 }
 
 .backup-row button {
-  padding: 6px 12px;
+  padding: 6px 13px;
   min-height: 32px;
+  font-size: 12px;
 }
 
-
-/* ===== Garantēta ietilpšana 100% redzamajā logā (100dvh) ===== */
-html, body {
-  height: 100%;
-  margin: 0;
-}
-
-.app {
-  height: 100dvh;
-  min-height: 0;
-  overflow: hidden;
-  padding-top: calc(env(safe-area-inset-top, 10px) + 12px);
-  padding-bottom: calc(env(safe-area-inset-bottom, 10px) + 12px);
-  justify-content: space-between;
-}
-
-.games-list {
-  flex: 1 1 auto;
-  min-height: 0;
-  justify-content: center;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.hub-footer {
-  flex-shrink: 0;
-}
-
-/* Ja ekrāns ir ļoti mazs (piemēram, ainavas režīmā), atļaujam ritināšanu */
-@media (max-height: 580px) {
+/* Rezerves ritināšana tikai ļoti zemiem ekrāniem (piem., ainavas režīmā) */
+@media (max-height: 560px) {
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
   .app {
     height: auto;
     min-height: 100dvh;
+    max-height: none;
     overflow: visible;
   }
 }
