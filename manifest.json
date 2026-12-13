@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Spēļu kaste",
   "short_name": "Spēļu kaste",
-  "description": "Spēle 15, Koka Bloki un Sastrēgums vienā bezsaistes spēļu kolekcijā",
+  "description": "Spēle 15, Koka Bloki, Sastrēgums un Bumbas ceļš vienā bezsaistes spēļu kolekcijā",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -41,10 +41,10 @@
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Koka Bloki: tēmas",
-      "short_name": "Tēmas",
-      "description": "Atvērt Koka Bloku materiālu tēmas",
-      "url": "./koka-bloki.html?action=themes",
+      "name": "Bumbas ceļš",
+      "short_name": "Bumbas ceļš",
+      "description": "Atvērt spēli Bumbas ceļš",
+      "url": "./bumbas-cels.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

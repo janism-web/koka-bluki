@@ -45,6 +45,15 @@
     if (st && Number.isFinite(st.solved) && st.solved > 0) {
       showBadge('sast-best-badge', `★ Atrisināti: ${st.solved}` + (st.perfect > 0 ? ` (3★: ${st.perfect})` : ''));
     }
+
+    const bcMap = SK.getJSON('bumbas_cels_stars_map') || SK.getJSON('rb_stars_map');
+    if (bcMap && typeof bcMap === 'object') {
+      const vals = Object.values(bcMap).map(Number).filter((n) => n >= 1 && n <= 3);
+      if (vals.length > 0) {
+        const total = vals.reduce((a, b) => a + b, 0);
+        showBadge('bumbas-best-badge', `★ Līmeņi: ${vals.length} (${total} ★)`);
+      }
+    }
   }
   refreshBadges();
   window.addEventListener('pageshow', refreshBadges);
@@ -186,7 +195,7 @@
         throw new Error('Nederīgs kopijas formāts.');
       }
 
-      const validKeys = Object.keys(obj.data).filter((k) => /^(spele15_|koka_bloki_|sastregums_|spelu_kaste_)/.test(k));
+      const validKeys = Object.keys(obj.data).filter((k) => /^(spele15_|koka_bloki_|sastregums_|bumbas_cels_|spelu_kaste_)/.test(k));
       if (validKeys.length === 0) {
         announceFeedback('Failā netika atrasti derīgi spēļu dati.');
         return;

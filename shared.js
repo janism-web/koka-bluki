@@ -61,7 +61,7 @@
 
 
   /* ---------- Rezerves kopija: tikai mūsu atslēgas, validēti ieraksti ---------- */
-  const KEY_RE = /^(spele15_|koka_bloki_|sastregums_|spelu_kaste_)[A-Za-z0-9_]{0,60}$/;
+  const KEY_RE = /^(spele15_|koka_bloki_|sastregums_|bumbas_cels_|spelu_kaste_)[A-Za-z0-9_]{0,60}$/;
   SK.exportData = function () {
     const out = {};
     try {
