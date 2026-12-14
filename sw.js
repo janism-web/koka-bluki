@@ -5,7 +5,7 @@
  *  - fetch (same-origin GET): cache-first no versijas keša, atslēga = bez query string
  *  - navigācija bez tīkla: krīt atpakaļ uz kešoto lapu vai index.html
  */
-const VERSION = '7.9.0';
+const VERSION = '7.14.0';
 const CACHE_NAME = 'spelu-kaste-v9-perf' + VERSION;
 
 const ASSETS = [
@@ -28,6 +28,9 @@ const ASSETS = [
   './bumbas-cels.html',
   './bumbas-cels.css',
   './bumbas-cels.js',
+  './dambrete.html',
+  './dambrete.css',
+  './dambrete.js',
   './fonts/nunito-latin-wght-normal.woff2',
   './fonts/nunito-latin-ext-wght-normal.woff2',
   './icon.svg',

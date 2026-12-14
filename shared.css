@@ -1,4 +1,4 @@
-/* Kopīgais stils: Spēļu kaste (hub) un Spēle 15 */
+/* Kopīgais stils: Spēļu kaste (hub) un visas 5 spēles — MD3 Tokens */
 
 @font-face {
   font-family: 'Nunito';
@@ -18,20 +18,40 @@
 }
 
 :root {
+  --md-sys-color-primary: #6750A4;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EADDFF;
+  --md-sys-color-on-primary-container: #21005D;
+  --md-sys-color-secondary-container: #E8DEF8;
+  --md-sys-color-on-secondary-container: #1D192B;
+  --md-sys-color-tertiary-container: #FFD8E4;
+  --md-sys-color-on-tertiary-container: #31111D;
+
   --bg-base: #FFF3B0;
   --bg-dot: #F4DC7A;
   --ink: #1E1B18;
   --text: #1E1B18;
   --surface: #FFFFFF;
+  --surface-container: #FFFDF7;
   --title-shadow: rgba(255, 255, 255, 0.85);
 }
 
 :root.dark-mode {
+  --md-sys-color-primary: #D0BCFF;
+  --md-sys-color-on-primary: #381E72;
+  --md-sys-color-primary-container: #4F378B;
+  --md-sys-color-on-primary-container: #EADDFF;
+  --md-sys-color-secondary-container: #4A4458;
+  --md-sys-color-on-secondary-container: #E8DEF8;
+  --md-sys-color-tertiary-container: #633B48;
+  --md-sys-color-on-tertiary-container: #FFD8E4;
+
   --bg-base: #1C1E26;
   --bg-dot: #2A2E3B;
   --ink: #121318;
   --text: #F8FAFC;
   --surface: #2B2F3C;
+  --surface-container: #242834;
   --title-shadow: rgba(0, 0, 0, 0.45);
 }
 
@@ -50,7 +70,7 @@ html {
 
 html, body {
   width: 100%;
-  height: 100vh;   /* rezerves variants vecākiem pārlūkiem */
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background-color: var(--bg-base);
@@ -58,6 +78,7 @@ html, body {
   background-size: 24px 24px;
   color: var(--text);
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s cubic-bezier(0.2, 0, 0, 1), color 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .bg-deco {
@@ -89,7 +110,7 @@ html, body {
 }
 
 :focus-visible {
-  outline: 3px solid #5B21B6;
+  outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 3px;
 }
 

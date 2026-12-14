@@ -2,12 +2,12 @@
 <html lang="lv">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'">
   <meta name="referrer" content="no-referrer">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF3B0" id="meta-theme" />
-  <meta name="description" content="Spēļu kaste — Spēle 15, Koka Bloki, Sastrēgums un Bumbas ceļš vienā ātrā bezsaistes kolekcijā." />
+  <meta name="description" content="Spēļu kaste — Spēle 15, Koka Bloki, Sastrēgums, Bumbas ceļš un Dambrete vienā ātrā bezsaistes kolekcijā." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Spēļu kaste" />
@@ -15,11 +15,11 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="lv_LV" />
-  <meta property="og:title" content="Spēļu kaste — Spēle 15, Koka Bloki, Sastrēgums un Bumbas ceļš" />
-  <meta property="og:description" content="Trīs loģikas spēles (Spēle 15, Koka Bloki, Sastrēgums un Bumbas ceļš) brīvam brīdim — strādā arī bez interneta." />
+  <meta property="og:title" content="Spēļu kaste — Spēle 15, Koka Bloki, Sastrēgums, Bumbas ceļš un Dambrete" />
+  <meta property="og:description" content="Piecas loģikas un galda spēles (Spēle 15, Koka Bloki, Sastrēgums, Bumbas ceļš un Dambrete) brīvam brīdim — strādā arī bez interneta." />
   <meta property="og:image" content="./icon-512.png" />
 
-  <title>Spēļu kaste — Spēle 15, Koka Bloki, Sastrēgums un Bumbas ceļš</title>
+  <title>Spēļu kaste — Spēle 15, Koka Bloki, Sastrēgums, Bumbas ceļš un Dambrete</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -41,7 +41,7 @@
         <h1 class="hub-title">Spēļu kaste</h1>
         <p class="hub-sub">Izvēlies spēli brīvam brīdim</p>
       </div>
-      <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Pārslēgt dienas vai nakts režīmu">
+      <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Pārslēgt dienas vai nakts režīmu" aria-pressed="false">
         <svg id="theme-icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
@@ -59,13 +59,13 @@
       </button>
     </header>
 
-    <section class="games-list" aria-label="Pieejamās spēles">
-      <a href="./spele15.html" class="game-card" aria-label="Spēle 15 — Sakārto skaitļus secībā">
+    <ul class="games-list" aria-label="Pieejamās spēles">
+      <li class="game-item"><a href="./spele15.html" class="game-card" data-game="spele15" aria-label="Spēle 15 — Sakārto skaitļus secībā">
         <div class="card-thumb thumb-15" aria-hidden="true">
           <div class="thumb-15-tile">15</div>
         </div>
         <div class="card-info">
-          <h2 class="card-title">Spēle 15</h2>
+          <div class="card-title-row"><h2 class="card-title">Spēle 15</h2><span class="recent-tag" id="recent-spele15" hidden>Turpināt</span></div>
           <p class="card-desc">Sakārto skaitļus secībā (3×3, 4×4, 5×5)</p>
           <div class="card-best" id="spele15-best-badge" style="display:none;"></div>
         </div>
@@ -74,9 +74,9 @@
             <path d="M8 5v14l11-7z"/>
           </svg>
         </div>
-      </a>
+      </a></li>
 
-      <a href="./koka-bloki.html" class="game-card" aria-label="Koka Bloki — Saliec figūras un attīri rindas un kvadrātus">
+      <li class="game-item"><a href="./koka-bloki.html" class="game-card" data-game="koka-bloki" aria-label="Koka Bloki — Saliec figūras un attīri rindas un kvadrātus">
         <div class="card-thumb thumb-wood" aria-hidden="true">
           <div class="wood-mini-grid">
             <div class="wood-cell"></div>
@@ -86,7 +86,7 @@
           </div>
         </div>
         <div class="card-info">
-          <h2 class="card-title">Koka Bloki</h2>
+          <div class="card-title-row"><h2 class="card-title">Koka Bloki</h2><span class="recent-tag" id="recent-koka-bloki" hidden>Turpināt</span></div>
           <p class="card-desc">Saliec figūras un attīri rindas un kvadrātus</p>
           <div class="card-best" id="koka-best-badge" style="display:none;"></div>
         </div>
@@ -95,14 +95,14 @@
             <path d="M8 5v14l11-7z"/>
           </svg>
         </div>
-      </a>
+      </a></li>
 
-      <a href="./sastregums.html" class="game-card" aria-label="Sastrēgums — Izved sarkano bloku pa izeju">
+      <li class="game-item"><a href="./sastregums.html" class="game-card" data-game="sastregums" aria-label="Sastrēgums — Izved sarkano bloku pa izeju">
         <div class="card-thumb thumb-jam" aria-hidden="true">
           <div class="jam-mini"><i class="jb r"></i><i class="jb b"></i><i class="jb g"></i></div>
         </div>
         <div class="card-info">
-          <h2 class="card-title">Sastrēgums</h2>
+          <div class="card-title-row"><h2 class="card-title">Sastrēgums</h2><span class="recent-tag" id="recent-sastregums" hidden>Turpināt</span></div>
           <p class="card-desc">Izved sarkano bloku pa izeju — bezgalīgi līmeņi</p>
           <div class="card-best" id="sast-best-badge" style="display:none;"></div>
         </div>
@@ -111,9 +111,9 @@
             <path d="M8 5v14l11-7z"/>
           </svg>
         </div>
-      </a>
+      </a></li>
 
-      <a href="./bumbas-cels.html" class="game-card" aria-label="Bumbas ceļš — Saliec cauruļu ceļu un savāc 3 zvaigznes">
+      <li class="game-item"><a href="./bumbas-cels.html" class="game-card" data-game="bumbas-cels" aria-label="Bumbas ceļš — Saliec cauruļu ceļu un savāc 3 zvaigznes">
         <div class="card-thumb thumb-ball" aria-hidden="true">
           <div class="ball-mini">
             <span class="bm-pipe"></span>
@@ -122,7 +122,7 @@
           </div>
         </div>
         <div class="card-info">
-          <h2 class="card-title">Bumbas ceļš</h2>
+          <div class="card-title-row"><h2 class="card-title">Bumbas ceļš</h2><span class="recent-tag" id="recent-bumbas-cels" hidden>Turpināt</span></div>
           <p class="card-desc">Pabīdi cauruļu blokus un aizripini bumbu līdz mērķim</p>
           <div class="card-best" id="bumbas-best-badge" style="display:none;"></div>
         </div>
@@ -131,8 +131,28 @@
             <path d="M8 5v14l11-7z"/>
           </svg>
         </div>
-      </a>
-    </section>
+      </a></li>
+
+      <li class="game-item"><a href="./dambrete.html" class="game-card" data-game="dambrete" aria-label="Dambrete — Klasiskā 8 uz 8 dambrete pret AI">
+        <div class="card-thumb thumb-checkers" aria-hidden="true">
+          <div class="ck-mini">
+            <span class="ck-sq"></span>
+            <span class="ck-p w"></span>
+            <span class="ck-p b"></span>
+          </div>
+        </div>
+        <div class="card-info">
+          <div class="card-title-row"><h2 class="card-title">Dambrete</h2><span class="recent-tag" id="recent-dambrete" hidden>Turpināt</span></div>
+          <p class="card-desc">Klasiskā 8×8 dambrete pret AI ar lidojošām dāmām</p>
+          <div class="card-best" id="dambrete-best-badge" style="display:none;"></div>
+        </div>
+        <div class="play-arrow" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+      </a></li>
+    </ul>
 
     <footer class="hub-footer">
       <div class="offline-status" id="offline-status">

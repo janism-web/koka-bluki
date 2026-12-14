@@ -60,14 +60,42 @@
   }
 
 
-  /* ---------- Rezerves kopija: tikai mūsu atslēgas, validēti ieraksti ---------- */
-  const KEY_RE = /^(spele15_|koka_bloki_|sastregums_|bumbas_cels_|spelu_kaste_)[A-Za-z0-9_]{0,60}$/;
+  /* ---------- Rezerves kopija: tikai mūsu atslēgas, stingri validēti ieraksti ---------- */
+  const KEY_RE = /^(spele15_|koka_bloki_|sastregums_|bumbas_cels_|dambrete_|spelu_kaste_)[A-Za-z0-9_]{0,60}$/;
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'prototype', 'constructor', 'spelu_kaste_rollback']);
+
+  function isValidBackupEntry(key, val) {
+    if (!KEY_RE.test(key) || FORBIDDEN_KEYS.has(key)) return false;
+    if (typeof val !== 'string' || val.length > 150000) return false;
+
+    if (key === 'spelu_kaste_theme') return val === 'dark' || val === 'light';
+    if (key === 'sk_sound') return val === '0' || val === '1';
+    if (key === 'spelu_kaste_last_game') {
+      return ['spele15', 'koka-bloki', 'sastregums', 'bumbas-cels', 'dambrete'].includes(val);
+    }
+    if (key === 'dambrete_diff') return ['easy', 'medium', 'hard'].includes(val);
+    if (key === 'koka_bloki_best' || key === 'bumbas_cels_level') {
+      return /^\d{1,7}$/.test(val);
+    }
+    // Ja vērtība sākas ar { vai [, pārbaudām, ka tas ir derīgs JSON bez prototipa atslēgām
+    if (val.startsWith('{') || val.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(val);
+        if (!parsed || typeof parsed !== 'object') return false;
+        if (Object.prototype.hasOwnProperty.call(parsed, '__proto__')) return false;
+      } catch (e) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   SK.exportData = function () {
-    const out = {};
+    const out = Object.create(null);
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (KEY_RE.test(k)) out[k] = localStorage.getItem(k);
+        if (KEY_RE.test(k) && !FORBIDDEN_KEYS.has(k)) out[k] = localStorage.getItem(k);
       }
     } catch (e) { /* krātuve nav pieejama */ }
     return out;
@@ -77,7 +105,7 @@
     let n = 0;
     for (const k of Object.keys(data).slice(0, 60)) {
       const v = data[k];
-      if (!KEY_RE.test(k) || typeof v !== 'string' || v.length > 200000) continue;
+      if (!isValidBackupEntry(k, v)) continue;
       SK.set(k, v);
       n++;
     }

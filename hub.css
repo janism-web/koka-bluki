@@ -1,4 +1,4 @@
-/* Hub (index.html) — papildus shared.css */
+/* Hub (index.html) — Solis 2: MD3 Dizains un 5 spēļu harmonija */
 :root { --pill-bg: #FFF3B0; }
 :root.dark-mode { --pill-bg: #20232E; }
 :root.dark-mode .card-best { color: #FFD13B; }
@@ -40,7 +40,6 @@
   animation-delay: -5s;
 }
 
-/* Galvenais konteiners piesaistīts redzamā ekrāna robežām (inset: 0) */
 .app {
   position: fixed;
   inset: 0;
@@ -48,7 +47,7 @@
   width: 100%;
   max-width: 460px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 10px) + 12px) 20px calc(env(safe-area-inset-bottom, 12px) + 14px);
+  padding: calc(env(safe-area-inset-top, 10px) + 12px) 18px calc(env(safe-area-inset-bottom, 12px) + 14px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -59,14 +58,14 @@
 .hub-top {
   flex-shrink: 0;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
 .hub-title {
-  font-size: 32px;
-  font-weight: 800;
+  font-size: 30px;
+  font-weight: 900;
   letter-spacing: -0.02em;
   color: var(--text);
   text-shadow: 3px 3px 0px var(--title-shadow);
@@ -74,26 +73,46 @@
 }
 
 .hub-sub {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
-  opacity: 0.78;
+  opacity: 0.8;
   margin-top: 2px;
 }
 
 .theme-toggle-btn {
-  width: 46px;
-  height: 46px;
+  position: relative;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   background: var(--surface);
   border: 3px solid var(--ink);
-  border-radius: 15px;
+  border-radius: 16px;
   box-shadow: 0 4px 0 var(--ink);
   color: var(--text);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  overflow: hidden;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.theme-toggle-btn::before,
+.game-card::before,
+.backup-row button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.theme-toggle-btn:hover::before,
+.game-card:hover::before,
+.backup-row button:hover::before {
+  opacity: 0.06;
 }
 
 .theme-toggle-btn:active {
@@ -102,28 +121,52 @@
 }
 
 .games-list {
+  list-style: none;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   padding: 6px 0;
+}
+
+.game-item {
+  display: block;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.recent-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border: 1.5px solid var(--ink);
+  line-height: 1.1;
 }
 
 .game-card {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   background: var(--surface);
   border: 3.5px solid var(--ink);
-  border-radius: 23px;
+  border-radius: 24px;
   box-shadow: 0 5px 0 var(--ink);
-  padding: 9px 13px;
+  padding: 8px 13px;
   text-decoration: none;
   color: var(--text);
   cursor: pointer;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  overflow: hidden;
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.12s ease;
 }
 
 .game-card:active {
@@ -135,13 +178,13 @@
 .theme-toggle-btn:focus-visible,
 .backup-row button:focus-visible,
 .sk-dialog button:focus-visible {
-  outline: 3px solid var(--text);
+  outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 3px;
 }
 
 .card-thumb {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
   border-radius: 16px;
   border: 3px solid var(--ink);
@@ -152,13 +195,14 @@
   overflow: hidden;
 }
 
+/* 1. Spēle 15 sīktēls */
 .thumb-15 {
   background: #5BC0EB;
 }
 
 .thumb-15-tile {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   background: #FFD13B;
   color: #1E1B18;
   border: 2.5px solid var(--ink);
@@ -166,24 +210,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 900;
   box-shadow: 0 2px 0 var(--ink);
 }
 
+/* 2. Koka Bloki sīktēls */
 .thumb-wood {
   background: radial-gradient(circle at 30% 30%, #c9884c, #7b4a26);
 }
 
 .wood-mini-grid {
   display: grid;
-  grid-template-columns: repeat(2, 17px);
-  grid-template-rows: repeat(2, 17px);
+  grid-template-columns: repeat(2, 16px);
+  grid-template-rows: repeat(2, 16px);
   gap: 3px;
 }
 
 .wood-cell {
-  border-radius: 5px;
+  border-radius: 4px;
   border: 2px solid var(--ink);
   background: #ffd859;
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.5);
@@ -195,12 +240,88 @@
   box-shadow: none;
 }
 
+/* 3. Sastrēgums sīktēls */
 .thumb-jam { background: #8FD3B6; }
-.jam-mini { position: relative; width: 52px; height: 52px; transform: scale(0.82); }
-.jb { position: absolute; border: 2.5px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 var(--ink); }
-.jb.r { left: 2px; top: 20px; width: 30px; height: 13px; background: #FF5A4F; }
-.jb.b { left: 22px; top: 2px; width: 13px; height: 30px; background: #5BC0EB; }
-.jb.g { left: 34px; top: 22px; width: 15px; height: 27px; background: #FFD13B; }
+.jam-mini { position: relative; width: 46px; height: 46px; }
+.jb { position: absolute; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 1.5px 0 var(--ink); }
+.jb.r { left: 3px; top: 18px; width: 24px; height: 11px; background: #FF5A4F; }
+.jb.b { left: 19px; top: 3px; width: 11px; height: 24px; background: #5BC0EB; }
+.jb.g { left: 31px; top: 19px; width: 12px; height: 23px; background: #FFD13B; }
+
+/* 4. Bumbas ceļš sīktēls */
+.thumb-ball {
+  background: linear-gradient(145deg, #E8A85A, #C87E32);
+}
+.ball-mini {
+  position: relative;
+  width: 46px;
+  height: 46px;
+}
+.bm-pipe {
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  width: 28px;
+  height: 28px;
+  border-left: 9px solid #4B2B14;
+  border-bottom: 9px solid #4B2B14;
+  border-bottom-left-radius: 12px;
+}
+.bm-ball {
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFFFFF, #94A3B8);
+  border: 2px solid var(--ink);
+}
+.bm-star {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  font-size: 14px;
+  line-height: 1;
+  color: #FFD13B;
+  text-shadow: 0 1.5px 0 var(--ink);
+}
+
+/* 5. Dambrete sīktēls */
+.thumb-checkers {
+  background: #F5E1C3;
+}
+.ck-mini {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.ck-sq {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 50%;
+  height: 50%;
+  background: #7C4D2B;
+  box-shadow: -23px 23px 0 #7C4D2B;
+}
+.ck-p {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.ck-p.w {
+  left: 3px;
+  bottom: 3px;
+  background: #FFFFFF;
+}
+.ck-p.b {
+  right: 3px;
+  top: 3px;
+  background: #3B2314;
+}
 
 .card-info {
   flex: 1;
@@ -208,7 +329,7 @@
 }
 
 .card-title {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.15;
   margin: 0;
@@ -217,17 +338,17 @@
 .card-desc {
   font-size: 12.5px;
   font-weight: 600;
-  opacity: 0.78;
+  opacity: 0.8;
   margin: 2px 0 0;
   line-height: 1.25;
 }
 
 .card-best {
   display: inline-block;
-  margin-top: 5px;
+  margin-top: 4px;
   background: var(--pill-bg);
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 9999px;
   padding: 1px 9px;
   font-size: 11px;
   font-weight: 800;
@@ -246,6 +367,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.15s ease;
+}
+
+.game-card:hover .play-arrow {
+  transform: scale(1.06);
 }
 
 .hub-footer {
@@ -260,7 +386,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  opacity: 0.82;
+  opacity: 0.84;
 }
 
 .status-dot {
@@ -283,14 +409,16 @@
 }
 
 .backup-row button {
-  font: 700 12px/1 'Nunito', system-ui, sans-serif;
+  position: relative;
+  font: 700 12.5px/1 'Nunito', system-ui, sans-serif;
   color: var(--text);
-  background: transparent;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding: 6px 13px;
-  min-height: 32px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 9999px;
+  padding: 10px 18px;
+  min-height: 48px;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .backup-feedback {
@@ -302,7 +430,7 @@
   background: var(--ink);
   color: #fff;
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: 9999px;
   font-size: 13px;
   font-weight: 800;
   white-space: nowrap;
@@ -314,12 +442,12 @@
   display: none;
 }
 
-/* Natīvais <dialog> rezerves kopijas apstiprinājumam */
+/* MD3 Extra-Large Dialog (28px) */
 .sk-dialog {
   margin: auto;
   padding: 0;
   border: 3.5px solid var(--ink);
-  border-radius: 26px;
+  border-radius: 28px;
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 8px 0 var(--ink);
@@ -328,6 +456,7 @@
 
 .sk-dialog::backdrop {
   background: rgba(15, 17, 23, 0.55);
+  backdrop-filter: blur(2px);
 }
 
 .sk-dialog-box {
@@ -357,9 +486,9 @@
 .sk-dialog-actions button {
   font: 800 14px/1 'Nunito', system-ui, sans-serif;
   border: 2.5px solid var(--ink);
-  border-radius: 999px;
-  padding: 10px 16px;
-  min-height: 42px;
+  border-radius: 9999px;
+  padding: 10px 20px;
+  min-height: 48px;
   cursor: pointer;
 }
 
@@ -375,51 +504,52 @@
 }
 
 
-/* ===== Android 48dp Touch Targets & Ergonomics (v18) ===== */
-.backup-row {
-  gap: 10px;
-}
-.backup-row button {
-  min-height: 42px;
-  padding: 8px 16px;
+/* ===== Solis 3: UI Audits — Šauru un īsu ekrānu ergonomika ===== */
+@media (max-width: 360px) {
+  .app {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .hub-title {
+    font-size: 26px;
+  }
+  .game-card {
+    padding: 7px 10px;
+    gap: 10px;
+  }
+  .card-thumb {
+    width: 46px;
+    height: 46px;
+  }
+  .play-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .backup-row {
+    gap: 8px;
+  }
+  .backup-row button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
 }
 
-
-/* 4. spēles ("Bumbas ceļš") sīktēls Spēļu kastē */
-.thumb-ball {
-  background: linear-gradient(145deg, #E8A85A, #C87E32);
-}
-.ball-mini {
-  position: relative;
-  width: 44px;
-  height: 44px;
-}
-.bm-pipe {
-  position: absolute;
-  left: 8px;
-  top: 6px;
-  width: 28px;
-  height: 28px;
-  border-left: 9px solid #4B2B14;
-  border-bottom: 9px solid #4B2B14;
-  border-bottom-left-radius: 12px;
-}
-.bm-ball {
-  position: absolute;
-  left: 5px;
-  top: 4px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #FFFFFF, #94A3B8);
-  border: 2px solid var(--ink);
-}
-.bm-star {
-  position: absolute;
-  right: 3px;
-  bottom: 2px;
-  font-size: 14px;
-  line-height: 1;
-  color: #FFD13B;
-  text-shadow: 0 1.5px 0 var(--ink);
+@media (max-height: 690px) {
+  .hub-title {
+    font-size: 26px;
+  }
+  .hub-sub {
+    display: none;
+  }
+  .games-list {
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .game-card {
+    padding: 6px 12px;
+  }
+  .card-thumb {
+    width: 44px;
+    height: 44px;
+  }
 }

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Spēļu kaste",
   "short_name": "Spēļu kaste",
-  "description": "Spēle 15, Koka Bloki, Sastrēgums un Bumbas ceļš vienā bezsaistes spēļu kolekcijā",
+  "description": "Spēle 15, Koka Bloki, Sastrēgums, Bumbas ceļš un Dambrete vienā bezsaistes spēļu kolekcijā",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -45,6 +45,13 @@
       "short_name": "Bumbas ceļš",
       "description": "Atvērt spēli Bumbas ceļš",
       "url": "./bumbas-cels.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Dambrete",
+      "short_name": "Dambrete",
+      "description": "Spēlēt Dambreti pret AI",
+      "url": "./dambrete.html",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

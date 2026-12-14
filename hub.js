@@ -8,6 +8,8 @@
     const isDark = document.documentElement.classList.contains('dark-mode');
     moonIcon.style.display = isDark ? 'none' : 'block';
     sunIcon.style.display = isDark ? 'block' : 'none';
+    const tBtn = document.getElementById('theme-toggle-btn');
+    if (tBtn) tBtn.setAttribute('aria-pressed', String(isDark));
     SK.applyDark(isDark);
   }
   syncIcons();
@@ -53,6 +55,18 @@
         const total = vals.reduce((a, b) => a + b, 0);
         showBadge('bumbas-best-badge', `★ Līmeņi: ${vals.length} (${total} ★)`);
       }
+    }
+
+    const dbStats = SK.getJSON('dambrete_stats');
+    if (dbStats && Number.isFinite(dbStats.wins) && dbStats.wins > 0) {
+      showBadge('dambrete-best-badge', `★ Uzvaras pret AI: ${dbStats.wins}`);
+    }
+
+    const lastGame = SK.get('spelu_kaste_last_game');
+    document.querySelectorAll('.recent-tag').forEach((el) => { el.hidden = true; });
+    if (lastGame) {
+      const tag = document.getElementById('recent-' + lastGame);
+      if (tag) tag.hidden = false;
     }
   }
   refreshBadges();
@@ -113,6 +127,7 @@
   }
 
   document.getElementById('backup-export').addEventListener('click', () => {
+    haptic(10);
     const data = SK.exportData();
     const count = Object.keys(data).length;
     if (count === 0) {
@@ -159,7 +174,11 @@
       }
     });
   }
-  document.querySelectorAll('.game-card').forEach((c) => c.addEventListener('click', () => haptic(8)));
+  document.querySelectorAll('.game-card').forEach((c) => c.addEventListener('click', () => {
+    haptic(8);
+    const g = c.getAttribute('data-game');
+    if (g) SK.set('spelu_kaste_last_game', g);
+  }));
   if (cancelBtn && confirmDialog) {
     cancelBtn.addEventListener('click', () => {
       pendingImportData = null;
@@ -181,7 +200,7 @@
     });
   }
 
-  document.getElementById('backup-import').addEventListener('click', () => fileInput.click());
+  document.getElementById('backup-import').addEventListener('click', () => { haptic(10); fileInput.click(); });
 
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files && fileInput.files[0];
@@ -195,7 +214,7 @@
         throw new Error('Nederīgs kopijas formāts.');
       }
 
-      const validKeys = Object.keys(obj.data).filter((k) => /^(spele15_|koka_bloki_|sastregums_|bumbas_cels_|spelu_kaste_)/.test(k));
+      const validKeys = Object.keys(obj.data).filter((k) => /^(spele15_|koka_bloki_|sastregums_|bumbas_cels_|dambrete_|spelu_kaste_)/.test(k));
       if (validKeys.length === 0) {
         announceFeedback('Failā netika atrasti derīgi spēļu dati.');
         return;
