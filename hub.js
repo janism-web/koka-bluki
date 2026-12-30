@@ -71,6 +71,13 @@
   }
   refreshBadges();
   window.addEventListener('pageshow', refreshBadges);
+  window.addEventListener('sk-restored', (e) => {
+    refreshBadges();
+    syncIcons();
+    if (e && e.detail && e.detail.count > 0 && typeof announceFeedback === 'function') {
+      announceFeedback(`Dati automātiski atjaunoti no rezerves (${e.detail.count} ieraksti).`);
+    }
+  });
 
   /* ---------- Reāllaika bezsaistes (Offline / Service Worker) statuss ---------- */
   const offlineDot = document.getElementById('offline-dot');

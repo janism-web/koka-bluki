@@ -203,5 +203,118 @@
   }
   registerSW();
 
+
+  /* ---------- Noturīgā krātuve (navigator.storage.persist) + automātiska IndexedDB rezerve ---------- */
+  const IDB_NAME = 'spelu_kaste_backup_db';
+  const IDB_STORE = 'kv';
+  let idbPromise = null;
+
+  function openBackupDB() {
+    if (idbPromise) return idbPromise;
+    if (!('indexedDB' in window)) return Promise.resolve(null);
+    idbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+    return idbPromise;
+  }
+
+  function idbPut(key, val) {
+    if (!KEY_RE.test(key) || FORBIDDEN_KEYS.has(key)) return;
+    openBackupDB().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(String(val), key);
+      } catch (e) {}
+    });
+  }
+
+  function idbDel(key) {
+    if (!KEY_RE.test(key)) return;
+    openBackupDB().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+      } catch (e) {}
+    });
+  }
+
+  function requestPersistentStorage() {
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+      navigator.storage.persisted().then((isPersisted) => {
+        if (!isPersisted) {
+          navigator.storage.persist().catch(() => {});
+        }
+      }).catch(() => {});
+    }
+  }
+
+  function syncOrRestoreFromIDB() {
+    openBackupDB().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const keysReq = store.getAllKeys();
+        const valsReq = store.getAll();
+        tx.oncomplete = () => {
+          const keys = keysReq.result || [];
+          const vals = valsReq.result || [];
+          const localData = SK.exportData();
+          const localCount = Object.keys(localData).length;
+
+          if (localCount === 0 && keys.length > 0) {
+            // localStorage tika iztīrīts, bet IndexedDB ir rezerves kopija — atjaunojam!
+            let restored = 0;
+            for (let i = 0; i < keys.length; i++) {
+              const k = keys[i];
+              const v = vals[i];
+              if (typeof k === 'string' && typeof v === 'string' && isValidBackupEntry(k, v)) {
+                try { localStorage.setItem(k, v); restored++; } catch (e) { mem[k] = v; }
+              }
+            }
+            if (restored > 0) {
+              window.dispatchEvent(new CustomEvent('sk-restored', { detail: { count: restored } }));
+            }
+          } else if (localCount > 0) {
+            // Sinhronizējam pašreizējo localStorage saturu uz IndexedDB
+            for (const [k, v] of Object.entries(localData)) {
+              idbPut(k, v);
+            }
+          }
+        };
+      } catch (e) {}
+    });
+  }
+
+  // Pievienojam automātisku IndexedDB sinhronizāciju SK.set un SK.remove
+  const origSet = SK.set;
+  SK.set = function (key, value) {
+    origSet.call(SK, key, value);
+    idbPut(key, value);
+  };
+  const origRemove = SK.remove;
+  SK.remove = function (key) {
+    origRemove.call(SK, key);
+    idbDel(key);
+  };
+
+  SK.requestPersistentStorage = requestPersistentStorage;
+  requestPersistentStorage();
+  syncOrRestoreFromIDB();
+
   window.SK = SK;
 })();
